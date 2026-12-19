@@ -1,0 +1,5 @@
+Manifest.toml
+*.jls
+*.bin
+.DS_Store
+/scratch/
