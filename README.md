@@ -1,4 +1,11 @@
-# BlockBoots.jl
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/src/assets/logo-dark.svg">
+    <img alt="BlockBoots" src="docs/src/assets/logo.svg" width="460">
+  </picture>
+</p>
+
+[![CI](https://github.com/akio-tomiya/BlockBoots.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/akio-tomiya/BlockBoots.jl/actions/workflows/CI.yml)
 
 **Author**: A. Tomiya
 
@@ -108,6 +115,18 @@ for the energy, `<|m|>`, the susceptibility, the specific heat, the Binder
 ratio, and `d<|m|>/d beta` from two series, the errors of block Jackknife, the
 three block bootstraps, and linear error propagation with the integrated
 autocorrelation time (Gamma method). The results are in `results/`.
+
+## Tutorial, examples, and documentation
+
+- [`tutorials/README.md`](tutorials/README.md) is a Japanese tutorial on the 2D
+  Ising model: ordinary and block bootstrap, the three block methods, the
+  choice of the block size, and the distribution of replicas with percentile
+  intervals. Run `julia --project=. tutorials/ising2d_bootstrap.jl`.
+- [`examples/effective_mass.jl`](examples/effective_mass.jl): effective mass
+  from a correlator `C[config, t]` with errors, covariance, and intervals.
+- [`examples/histogram_errorbars.jl`](examples/histogram_errorbars.jl):
+  histogram with block bootstrap error bars, drawn with Plots.jl.
+- `docs/` builds a Documenter site: `julia --project=docs docs/make.jl`.
 
 ## License
 

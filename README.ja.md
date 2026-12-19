@@ -1,4 +1,11 @@
-# BlockBoots.jl
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/src/assets/logo-dark.svg">
+    <img alt="BlockBoots" src="docs/src/assets/logo.svg" width="460">
+  </picture>
+</p>
+
+[![CI](https://github.com/akio-tomiya/BlockBoots.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/akio-tomiya/BlockBoots.jl/actions/workflows/CI.yml)
 
 **Author**: A. Tomiya
 
@@ -81,6 +88,13 @@ bs_meanerror(data; block=50, nboot=4000, rng=Xoshiro(1))  # 結果を再現し�
 ## ブロックジャックナイフと誤差の伝播による検算
 
 `checks/ising_compare.jl` は、BlockJackknife の教材と同じ 2 次元イジングのデータ（熱浴法、L = 16、β = 0.44、測定 40000 回）を作ります。そのうえで、エネルギー、`<|m|>`、磁化率、比熱、Binder 比、2 つの系列から作る `d<|m|>/dβ` について、ブロックジャックナイフ、3 通りのブロックブートストラップ、積分自己相関時間を入れた誤差の伝播（Γ 法）の誤差を比べます。結果は `results/` にあります。
+
+## 教材、例、ドキュメント
+
+- [`tutorials/README.md`](tutorials/README.md) は 2 次元イジング模型を題材にした日本語の教材である。普通のブートストラップとブロックブートストラップ、3 通りのブロックの取り方、ブロックの大きさの選び方、レプリカの分布と信頼区間を扱う。`julia --project=. tutorials/ising2d_bootstrap.jl` で走る。
+- [`examples/effective_mass.jl`](examples/effective_mass.jl)：相関関数 `C[config, t]` から有効質量を求め、誤差、共分散、区間を出す。
+- [`examples/histogram_errorbars.jl`](examples/histogram_errorbars.jl)：ブロックブートストラップの誤差棒つきのヒストグラムを Plots.jl で描く。
+- `docs/` は Documenter のサイトで、`julia --project=docs docs/make.jl` で作る。
 
 ## ライセンス
 

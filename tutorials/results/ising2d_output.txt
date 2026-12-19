@@ -1,0 +1,39 @@
+2D Ising block bootstrap tutorial
+L = 16, beta = 0.44, update = heat bath
+measurements = 40000, measure_every = 5
+nboot = 2000, rng = Xoshiro(1), method = :mbb unless stated
+
+Ordinary bootstrap (ignores autocorrelation)
+energy per spin                    -1.44741 +/- 0.000868
+abs magnetization per spin         0.707979 +/- 0.000983
+specific heat                      1.50576 +/- 0.00987
+
+tau_int of |m|                     11.1 +/- 0.91 (window = 67)
+tau_int of energy                  5.72 +/- 0.34 (window = 35)
+block size = 223
+
+Block bootstrap
+energy per spin                    -1.44745 +/- 0.00287
+abs magnetization per spin         0.707917 +/- 0.00457
+susceptibility chi'                4.22284 +/- 0.188
+specific heat                      1.50707 +/- 0.0226
+Binder ratio                       1.1726 +/- 0.00797
+Binder ratio, 68% interval         [1.1649, 1.18127]
+d<|m|>/d beta (two series)         7.07123 +/- 0.206
+
+<|m|> with the three block methods
+  method = :mbb                    0.707917 +/- 0.00453
+  method = :nbb                    0.707917 +/- 0.00443
+  method = :sb                     0.707917 +/- 0.00439
+
+Block scan of <|m|> (block, number of blocks, error)
+     1   40000  0.000944
+     2   20000  0.00136
+     5    8000  0.00199
+    10    4000  0.0027
+    20    2000  0.00342
+    50     800  0.00404
+   100     400  0.00427
+   200     200  0.00447
+   400     100  0.00474
+   800      50  0.00477

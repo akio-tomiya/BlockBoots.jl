@@ -3,3 +3,4 @@ Manifest.toml
 *.bin
 .DS_Store
 /scratch/
+docs/build/
