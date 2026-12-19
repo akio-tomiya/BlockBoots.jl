@@ -60,7 +60,7 @@ bs_meanerror(data; block=50, nboot=4000, rng=Xoshiro(1))  # 結果を再現し�
 `block = b` のとき、BlockJackknife と同じく最初の `N % b` 個を捨て、残りと同じ長さの系列をレプリカごとに作ります。ブロックの取り方は 3 通りです。
 
 - `:mbb`（既定）：moving block bootstrap（Künsch 1989）。長さ `b` のブロックを、どの位置からでも取ります。
-- `:nbb`：重ならないブロック（Carlstein 1986）。ブロックはブロックジャックナイフが 1 つずつ抜くものと同じです。平均の誤差では、ブロックの数を `k` として、ブートストラップの分散がブロックジャックナイフの分散のちょうど `(k - 1) / k` 倍になります。
+- `:nbb`：重ならないブロック（Carlstein 1986）。ブロックはブロックジャックナイフが 1 つずつ抜くものと同じです。平均の誤差では、ブロックの数を `k` として、ブートストラップの分散の期待値（乱数の引き方についての平均）がブロックジャックナイフの分散の `(k - 1) / k` 倍になります。
 - `:sb`：stationary bootstrap（Politis–Romano 1994）。ブロックの長さを平均 `b` の幾何分布で決め、データの終わりから頭へ回り込んで取ります。
 
 `block = nothing`（または `1`）なら、3 つとも普通のブートストラップです。既定を moving block にしたのは、同じブロックの長さで比べると、重ならないブロックより誤差の推定のばらつきが小さく、stationary bootstrap より平均二乗誤差が小さいためです（Lahiri 1999）。
@@ -83,7 +83,7 @@ bs_meanerror(data; block=50, nboot=4000, rng=Xoshiro(1))  # 結果を再現し�
 | `bs_index`、`bs_index_set`、`bs_block_index`、`bs_block_index_set` | `jk_index` など | リサンプルした添字の組 |
 | `bs_help` | `jk_help` | 短いヘルプ |
 
-`bs_error` は `nboot` を `B` として `1 / (B - 1)` で割り、`jk_error` は `(n - 1) / n` を掛けます。定義済みのキーは `"mean"`/`"average"`、`"sus"`/`"susceptibility"`（`var(x, corrected=false)`）、`"binder"`/`"bin"`（`mean(x .^ 4) / mean(x .^ 2)^2`）です。
+`bs_error` は `nboot` を `B` として `1 / (B - 1)` で割り、`jk_error` は `(n - 1) / n` を掛けます。`bs_block_*` の関数はブロックの大きさを位置引数で受け取り、キーワード `block` を一緒に渡すとエラーになります。`bs_block_scan` の既定のブロックの大きさは、`jk_block_scan` のように全ての大きさを並べず、対数の間隔（1、2、3、6、10、18、…、`N ÷ 10`）にしています。ブートストラップの推定 1 回に `nboot` 回の計算がかかるためです。定義済みのキーは `"mean"`/`"average"`、`"sus"`/`"susceptibility"`（`var(x, corrected=false)`）、`"binder"`/`"bin"`（`mean(x .^ 4) / mean(x .^ 2)^2`）です。
 
 ## ブロックジャックナイフと誤差の伝播による検算
 
@@ -91,10 +91,10 @@ bs_meanerror(data; block=50, nboot=4000, rng=Xoshiro(1))  # 結果を再現し�
 
 ## 教材、例、ドキュメント
 
-- [`tutorials/README.md`](tutorials/README.md) は 2 次元イジング模型を題材にした日本語の教材である。普通のブートストラップとブロックブートストラップ、3 通りのブロックの取り方、ブロックの大きさの選び方、レプリカの分布と信頼区間を扱う。`julia --project=. tutorials/ising2d_bootstrap.jl` で走る。
-- [`examples/effective_mass.jl`](examples/effective_mass.jl)：相関関数 `C[config, t]` から有効質量を求め、誤差、共分散、区間を出す。
-- [`examples/histogram_errorbars.jl`](examples/histogram_errorbars.jl)：ブロックブートストラップの誤差棒つきのヒストグラムを Plots.jl で描く。
-- `docs/` は Documenter のサイトで、`julia --project=docs docs/make.jl` で作る。
+- [`tutorials/README.md`](tutorials/README.md) は 2 次元イジング模型を題材にした日本語の教材です。普通のブートストラップとブロックブートストラップ、3 通りのブロックの取り方、ブロックの大きさの選び方、レプリカの分布と信頼区間を扱います。`julia --project=. tutorials/ising2d_bootstrap.jl` で走ります。
+- [`examples/effective_mass.jl`](examples/effective_mass.jl)：相関関数 `C[config, t]` から有効質量を求め、誤差、共分散、区間を出します。
+- [`examples/histogram_errorbars.jl`](examples/histogram_errorbars.jl)：ブロックブートストラップの誤差棒つきのヒストグラムを Plots.jl で描きます。
+- `docs/` は Documenter のサイトで、`julia --project=docs docs/make.jl` で作ります。
 
 ## ライセンス
 

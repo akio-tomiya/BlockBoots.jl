@@ -24,6 +24,14 @@ function _optional_block_size(block)
     return _require_block_size(block; name="block")
 end
 
+# The bs_block_* functions take the block size as a positional argument. A
+# `block` keyword in the same call would contradict it, so it is rejected
+# instead of silently winning.
+function _positional_block(block_size, kwargs)
+    haskey(kwargs, :block) && throw(ArgumentError("the block size is the positional argument block_size; do not also pass the keyword block"))
+    return _require_block_size(block_size)
+end
+
 function _require_nboot(nboot)
     nboot isa Integer && !(nboot isa Bool) || throw(ArgumentError("nboot must be an integer"))
     nboot >= 2 || throw(ArgumentError("nboot must be at least 2"))

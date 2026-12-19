@@ -53,8 +53,19 @@ Keywords:
 
 The central value is `func` applied to all kept samples, not the mean of the
 replicas.
+
+Two properties to keep in mind:
+- With few blocks the bootstrap error is smaller than the block Jackknife
+  error. For the mean with `:nbb` and `k` blocks, the expected bootstrap
+  variance is `(k - 1) / k` times the Jackknife variance. Use enough blocks
+  (say 50 or more) before trusting either.
+- With `:mbb`, samples near the two ends of the kept data enter fewer blocks
+  than the others, so the mean of the replicas differs from the central value
+  for data with a trend or a slow drift. `bs_error` measures the spread around
+  the mean of the replicas and is unaffected, but a `bs_confint` interval is
+  then not centered on the central value.
 """
-function bs_replicas(statistic::Function, data1::_Data, data::_Data...; block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_replicas(statistic::Function, data1::_Data, data::_Data...; block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     return _replicas(statistic, (data1, data...), block, nboot, rng, method)
 end
 
@@ -82,7 +93,7 @@ long Monte Carlo histories are fine.
 
 See `bs_replicas` for the keywords. Returns `(central_value, error)`.
 """
-function bs_meanerror(input_data::_Data; block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_meanerror(input_data::_Data; block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     return _meanerror(_default_statistic(input_data), (input_data,), block, nboot, rng, method)
 end
 
@@ -105,7 +116,7 @@ bs_meanerror(data, x -> [mean(x), mean(x .^ 2)])  # vector-valued
 Memory use is O(N): one resample buffer is reused for all replicas.
 The time is `nboot` calls of `func` on series of length N.
 """
-function bs_meanerror(input_data::_Data, func::Function; block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_meanerror(input_data::_Data, func::Function; block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     return _meanerror(func, (input_data,), block, nboot, rng, method)
 end
 
@@ -124,7 +135,7 @@ Supported keys:
 
 Unsupported keys throw an `ArgumentError`.
 """
-function bs_meanerror(input_data::_Data, KEY::_Key; block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_meanerror(input_data::_Data, KEY::_Key; block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     return _meanerror(_observable_function(KEY), (input_data,), block, nboot, rng, method)
 end
 
@@ -147,7 +158,7 @@ end
 All series must have the same number of samples. Matrices are allowed; their
 rows are samples.
 """
-function bs_meanerror(func::Function, data1::_Data, data::_Data...; block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_meanerror(func::Function, data1::_Data, data::_Data...; block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     return _meanerror(func, (data1, data...), block, nboot, rng, method)
 end
 
@@ -166,7 +177,7 @@ meff(c) = (ct = vec(mean(c; dims=1)); log.(ct[1:end-1] ./ ct[2:end]))
 m, cov = bs_meancov(C, meff; block=4)
 ```
 """
-function bs_meancov(func::Function, data1::_Data, data::_Data...; block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_meancov(func::Function, data1::_Data, data::_Data...; block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     rep = _replicas(func, (data1, data...), block, nboot, rng, method)
     return rep.central, bs_cov(rep.replicas)
 end
@@ -180,9 +191,12 @@ bs_meancov(data::_Data, key::_Key; kwargs...) = bs_meancov(_observable_function(
 
 Calculates the mean and block bootstrap error for the given data array.
 Equivalent to `bs_meanerror(input_data; block=block_size, ...)`.
+
+`block_size` must be a positive integer. Passing the keyword `block` as well
+throws an `ArgumentError`, and so do the other `bs_block_*` functions.
 """
 function bs_block_meanerror(input_data::_Data, block_size; kwargs...)
-    return bs_meanerror(input_data; block=block_size, kwargs...)
+    return bs_meanerror(input_data; kwargs..., block=_positional_block(block_size, kwargs))
 end
 
 """
@@ -192,7 +206,7 @@ Calculates a custom statistic and its block bootstrap error.
 Equivalent to `bs_meanerror(input_data, func; block=block_size, ...)`.
 """
 function bs_block_meanerror(input_data::_Data, block_size, func::Function; kwargs...)
-    return bs_meanerror(input_data, func; block=block_size, kwargs...)
+    return bs_meanerror(input_data, func; kwargs..., block=_positional_block(block_size, kwargs))
 end
 
 """
@@ -205,5 +219,5 @@ Uses the same keys as `bs_meanerror`. `"binder"` and `"bin"` mean the Binder
 ratio, defined in BlockBoots as `mean(x .^ 4) / mean(x .^ 2)^2`.
 """
 function bs_block_meanerror(input_data::_Data, block_size, KEY::_Key; kwargs...)
-    return bs_meanerror(input_data, KEY; block=block_size, kwargs...)
+    return bs_meanerror(input_data, KEY; kwargs..., block=_positional_block(block_size, kwargs))
 end

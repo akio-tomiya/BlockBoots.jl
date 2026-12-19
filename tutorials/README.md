@@ -53,13 +53,13 @@ end
 | `:nbb` | non-overlapping block（Carlstein 1986） | $N/b$ 個に切ったブロックから取る。ブロックジャックナイフが抜くブロックと同じ |
 | `:sb` | stationary（Politis–Romano 1994） | 長さを平均 $b$ の幾何分布で決め、終わりから頭へ回り込んで取る |
 
-出力の最後の欄では、3 つの方法で $\langle|m|\rangle$ の誤差が 0.0044〜0.0045 と、ほぼ同じになっている。既定を moving block にしたのは、同じ $b$ で比べたとき、重ならないブロックより誤差の推定のばらつきが小さいからである（Lahiri 1999）。`:nbb` で平均の誤差を求めると、ブロックの数を $k$ として、分散がブロックジャックナイフの分散のちょうど $(k-1)/k$ 倍になる。
+出力の「<|m|> with the three block methods」の欄では、3 つの方法で $\langle|m|\rangle$ の誤差が 0.0044〜0.0045 と、ほぼ同じになっている。既定を moving block にしたのは、同じ $b$ で比べたとき、重ならないブロックより誤差の推定のばらつきが小さいからである（Lahiri 1999）。`:nbb` で平均の誤差を求めると、ブロックの数を $k$ として、分散の期待値（乱数の引き方についての平均）がブロックジャックナイフの分散の $(k-1)/k$ 倍になる。ブロックが少ないと、ブートストラップの誤差はジャックナイフより小さく出る。
 
 ## 4. ブロックの大きさの選び方
 
 ブロックの大きさは、ジャックナイフと同じ手順で決める。`bs_tau_int` で積分自己相関時間を測り、その 20 倍程度を目安にして、`bs_block_scan` で誤差が頭打ちになることを確かめる。出力の「Block scan」の欄では、$\langle|m|\rangle$ の誤差は $b = 1$ の 0.00094 から増え、$b = 200$ 以上で 0.0045〜0.0048 に落ち着く。
 
-[results/ising_block_scan.pdf](../results/ising_block_scan.pdf) は、6 つの量について、ブロックジャックナイフと 3 通りのブロックブートストラップの誤差を、誤差の伝播（Γ 法）の誤差で割ったものである。4 つの方法はどのブロックの大きさでもほぼ重なり、ブロックが大きいところで Γ 法と 10% 以内で合う。比べ方と数値は [NOTES.md](../NOTES.md) と [results/ising_summary.md](../results/ising_summary.md) にある。
+[results/ising_block_scan.pdf](../results/ising_block_scan.pdf) は、6 つの量について、ブロックジャックナイフと 3 通りのブロックブートストラップの誤差を、誤差の伝播（Γ 法、Sokal の窓の係数 $c = 20$）の誤差で割ったものである。`:mbb` と `:nbb` は、ブロックが 200 までならジャックナイフとの差が 5% 以内で、ほぼ重なる。`:sb` は別の曲線になり、ブロックが 2〜10 ではジャックナイフより 4〜23% 大きく、800 では 9〜14% 小さい。小さいブロックで大きく出るのは、時間差 $t$ の自己共分散にかかる重みが、`:mbb` の $1-t/b$ より `:sb` の $(1-1/b)^t$ のほうがゆっくり減るためである。ブロックが 400 と 800 のところでは、ジャックナイフ、`:mbb`、`:nbb` は $c = 20$ の Γ 法と 9% 以内で合い、`:sb` はそれより 16% 小さい値から 2% 大きい値の間にある。普通に使う $c = 6$ の Γ 法と比べると、6 つの量の全てで、これら 3 つの誤差のほうが 2〜29% 大きい。比べ方と数値は [NOTES.md](../NOTES.md) と [results/ising_summary.md](../results/ising_summary.md) にある。
 
 ![block scan](../results/ising_block_scan.png)
 
@@ -68,7 +68,7 @@ end
 ジャックナイフのレプリカは中心値の近くに縮んで並ぶので、その分布はそのままでは量の分布にならない。ブートストラップのレプリカの分布は、量そのものの分布の見積もりになる。`bs_confint` は、レプリカの分位点から区間を作る。
 
 ```julia
-rep = bs_replicas(magnetizations, "binder"; block=223, rng=Xoshiro(2))
+rep = bs_replicas(magnetizations, "binder"; block=223, nboot=2000, rng=Xoshiro(2))
 bs_error(rep.replicas)          # 標準偏差
 bs_confint(rep.replicas)        # 68.27% の区間 (lower, upper)
 ```

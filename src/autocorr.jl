@@ -103,19 +103,23 @@ _tau_window(rho, window, c, max_lag) =
 Block bootstrap estimates for several block sizes. Use it to check that the
 error reaches a plateau and that the central value is stable.
 
-`blocks` is a collection of block sizes. The default is `1:max(1, N ÷ 10)`, so
-there are at least about 10 blocks. Block sizes that leave fewer than two
-blocks are skipped. The other keywords are passed to every estimate; one `rng`
+`blocks` is a collection of block sizes. The default runs from 1 to
+`max(1, N ÷ 10)`, so that there are at least about 10 blocks, with four sizes
+per factor of 10 (1, 2, 3, 6, 10, 18, 32, 56, 100, ...) and `N ÷ 10` last.
+This differs from `jk_block_scan`, whose default is every size in
+`1:max(1, N ÷ 10)`: a bootstrap estimate of a nonlinear observable costs
+`nboot × N`, so scanning every size would cost about `nboot × N^2 / 10`.
+Block sizes that leave fewer than two blocks are skipped. The other keywords are passed to every estimate; one `rng`
 is used for all block sizes in order.
 
 Returns a named tuple `(block_sizes, nblocks, values, errors)`. For the mean of
 autocorrelated data, `errors[b] / errors[1]` approaches `sqrt(2 τ_int)` once the
 block size is much larger than `τ_int`.
 """
-function bs_block_scan(func::Function, data1::_Data, data::_Data...; blocks=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_block_scan(func::Function, data1::_Data, data::_Data...; blocks=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     series = (data1, data...)
     n = _common_nsamples(series)
-    sizes = blocks === nothing ? (1:max(1, n ÷ 10)) : blocks
+    sizes = blocks === nothing ? _default_scan_blocks(n) : blocks
 
     block_sizes = Int[]
     nblocks = Int[]
@@ -132,6 +136,16 @@ function bs_block_scan(func::Function, data1::_Data, data::_Data...; blocks=noth
         values=first.(estimates),
         errors=last.(estimates),
     )
+end
+
+# 1, 2, 3, 6, 10, 18, 32, 56, 100, ... (rounded 10^(k/4)) up to N ÷ 10, which is
+# always the last size.
+function _default_scan_blocks(n::Integer)
+    bmax = max(1, n ÷ 10)
+    sizes = unique!([round(Int, exp10(k / 4)) for k in 0:floor(Int, 4 * log10(bmax))])
+    filter!(<(bmax), sizes)
+    push!(sizes, bmax)
+    return sizes
 end
 
 bs_block_scan(data::_Data; kwargs...) = bs_block_scan(_default_statistic(data), data; kwargs...)

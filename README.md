@@ -75,7 +75,8 @@ data. The methods are
   start at any position.
 - `:nbb`: non-overlapping block bootstrap (Carlstein 1986). The blocks are the
   ones that block Jackknife leaves out. For the mean, the bootstrap variance is
-  exactly `(k - 1) / k` times the block Jackknife variance, with `k` blocks.
+  `(k - 1) / k` times the block Jackknife variance, with `k` blocks, in
+  expectation over the random draws.
 - `:sb`: stationary bootstrap (Politis and Romano 1994). Block lengths are
   geometric with mean `b`, and blocks wrap around the end of the data.
 
@@ -104,6 +105,10 @@ about `1 / sqrt(2 nboot)` (1.6% for `nboot = 2000`).
 | `bs_help` | `jk_help` | short help |
 
 `bs_error` uses `1 / (B - 1)` with `B = nboot`; `jk_error` uses `(n - 1) / n`.
+The `bs_block_*` functions take the block size positionally and reject a
+`block` keyword. The default block sizes of `bs_block_scan` are spaced
+logarithmically (1, 2, 3, 6, 10, 18, ..., `N ÷ 10`), not every size as in
+`jk_block_scan`, because each bootstrap estimate costs `nboot` evaluations.
 Predefined keys are `"mean"`/`"average"`, `"sus"`/`"susceptibility"`
 (`var(x, corrected=false)`), and `"binder"`/`"bin"` (`mean(x .^ 4) / mean(x .^ 2)^2`).
 

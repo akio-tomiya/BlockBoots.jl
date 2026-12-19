@@ -125,7 +125,7 @@ bin widths.
 
 The computation is O(number of samples × number of bins).
 """
-function bs_histogram(samples::AbstractVector, edges::AbstractVector{<:Real}; scale::Real=1.0, density::Bool=false, block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_histogram(samples::AbstractVector, edges::AbstractVector{<:Real}; scale::Real=1.0, density::Bool=false, block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     counts = _sample_histogram_counts(samples, edges)
     return _histogram_from_counts(counts, edges, scale, density, block, nboot, rng, method)
 end
@@ -137,7 +137,7 @@ Histogram-like keyword API for `bs_histogram`. `bins` may be a positive integer
 or a vector of bin edges. With an integer, the range is taken from the finite
 values in `samples`. Set `block` to an integer to use block bootstrap errors.
 """
-function bs_histogram(samples::AbstractVector; bins=10, scale::Real=1.0, density::Bool=false, block=nothing, nboot::Integer=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
+function bs_histogram(samples::AbstractVector; bins=10, scale::Real=1.0, density::Bool=false, block=nothing, nboot=1000, rng::AbstractRNG=Random.default_rng(), method=:mbb)
     edges = _histogram_edges_from_bins(samples, bins)
     return bs_histogram(samples, edges; scale=scale, density=density, block=block, nboot=nboot, rng=rng, method=method)
 end
@@ -153,27 +153,28 @@ function bs_hist(args...; kwargs...)
 end
 
 """
-    bs_block_histogram(samples::AbstractVector, edges::AbstractVector{<:Real}, block_size::Integer; scale::Real=1.0, density::Bool=false)
+    bs_block_histogram(samples::AbstractVector, edges::AbstractVector{<:Real}, block_size::Integer; scale::Real=1.0, density::Bool=false, nboot=1000, rng=Random.default_rng(), method=:mbb)
 
 Calculates histogram bin values and block bootstrap errors.
-Equivalent to `bs_histogram(samples, edges; block=block_size)`.
+Equivalent to `bs_histogram(samples, edges; block=block_size, ...)`.
+`nboot`, `rng`, and `method` are passed on as in `bs_histogram`.
 
 If the number of samples is not divisible by `block_size`, the initial remainder
 is dropped before making equal-size blocks.
 """
 function bs_block_histogram(samples::AbstractVector, edges::AbstractVector{<:Real}, block_size; scale::Real=1.0, density::Bool=false, kwargs...)
-    return bs_histogram(samples, edges; scale=scale, density=density, block=block_size, kwargs...)
+    return bs_histogram(samples, edges; kwargs..., scale=scale, density=density, block=_positional_block(block_size, kwargs))
 end
 
 """
-    bs_block_histogram(samples::AbstractVector, block_size::Integer; bins=10, scale::Real=1.0, density::Bool=false)
+    bs_block_histogram(samples::AbstractVector, block_size::Integer; bins=10, scale::Real=1.0, density::Bool=false, nboot=1000, rng=Random.default_rng(), method=:mbb)
 
 Histogram-like keyword API for block bootstrap histograms. `bins` may be a
 positive integer or a vector of bin edges.
-Equivalent to `bs_histogram(samples; bins=bins, block=block_size)`.
+Equivalent to `bs_histogram(samples; bins=bins, block=block_size, ...)`.
 """
 function bs_block_histogram(samples::AbstractVector, block_size; bins=10, scale::Real=1.0, density::Bool=false, kwargs...)
-    return bs_histogram(samples; bins=bins, scale=scale, density=density, block=block_size, kwargs...)
+    return bs_histogram(samples; kwargs..., bins=bins, scale=scale, density=density, block=_positional_block(block_size, kwargs))
 end
 
 """

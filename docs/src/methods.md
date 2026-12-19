@@ -28,11 +28,19 @@ with ``k`` blocks.
 | `:nbb` | Carlstein (1986) | ``k`` blocks drawn from the ``k`` non-overlapping blocks |
 | `:sb` | Politis and Romano (1994) | geometric lengths with mean ``b``, starting anywhere, wrapped around the end, truncated to total length ``m`` |
 
-For the mean, the non-overlapping bootstrap variance is exactly
-``(k-1)/k`` times the block Jackknife variance (in expectation over the
-draws). The moving block bootstrap is the default: for the same ``b`` its
-variance estimate fluctuates less than the non-overlapping one, and the
-stationary bootstrap has a larger mean squared error (Lahiri 1999).
+For the mean, the expected non-overlapping bootstrap variance over the draws is
+``(k-1)/k`` times the block Jackknife variance; with a finite `nboot` the two
+differ by the fluctuation of the replicas. With few blocks the bootstrap error
+is therefore smaller than the Jackknife error. The moving block bootstrap is
+the default: for the same ``b`` its variance estimate fluctuates less than the
+non-overlapping one, and the stationary bootstrap has a larger mean squared
+error (Lahiri 1999).
+
+With `:mbb`, samples near the two ends of the kept data enter fewer blocks
+than the others. For data with a trend or a slow drift, the mean of the
+replicas then differs from the central value. [`bs_error`](@ref) is the spread
+around the mean of the replicas and is not affected, but an interval from
+[`bs_confint`](@ref) is then not centered on the central value.
 
 Choose ``b`` as for block Jackknife: measure ``\tau_\mathrm{int}`` with
 [`bs_tau_int`](@ref), take ``b`` of order ``20\,\tau_\mathrm{int}``, and check
