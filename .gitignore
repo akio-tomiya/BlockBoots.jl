@@ -4,3 +4,8 @@ Manifest.toml
 .DS_Store
 /scratch/
 docs/build/
+
+# Local work notes, not published
+NOTES.md
+HANDOFF.md
+CLAUDE.md
