@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 176 160" role="img" aria-label="BlockBoots icon">
+  <defs><clipPath id="boot-icon"><path d="M 46 36 L 84 36 L 84 94 L 108 99 Q 140 105 140 124 L 140 132 Q 140 140 132 140 L 44 140 Q 36 140 36 132 L 36 46 Q 36 36 46 36 Z"/></clipPath></defs>
+  <path d="M 46 40 C 24 -4, 78 -8, 66 40" fill="none" stroke="#9558B2" stroke-width="5" stroke-linecap="round"/>
+  <g clip-path="url(#boot-icon)">
+    <rect x="30" y="36" width="116" height="26" fill="#4063D8" opacity="0.85"/>
+    <rect x="30" y="62" width="116" height="26" fill="#CB3C33" opacity="0.85"/>
+    <rect x="30" y="88" width="116" height="26" fill="#4063D8" opacity="0.85"/>
+    <rect x="30" y="114" width="116" height="26" fill="#389826" opacity="0.85"/>
+    <line x1="30" y1="62" x2="146" y2="62" stroke="#ffffff" stroke-width="3"/>
+    <line x1="30" y1="88" x2="146" y2="88" stroke="#ffffff" stroke-width="3"/>
+    <line x1="30" y1="114" x2="146" y2="114" stroke="#ffffff" stroke-width="3"/>
+  </g>
+  <path d="M 46 36 L 84 36 L 84 94 L 108 99 Q 140 105 140 124 L 140 132 Q 140 140 132 140 L 44 140 Q 36 140 36 132 L 36 46 Q 36 36 46 36 Z" fill="none" stroke="#1f2328" stroke-width="3.5" stroke-linejoin="round"/>
+</svg>
